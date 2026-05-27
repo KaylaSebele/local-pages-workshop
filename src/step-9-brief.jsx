@@ -155,7 +155,7 @@ function Step9_Review({ s, set }) {
           Generate your Production Brief →
         </p>
         <p style={{ margin: 0, fontSize: 13, opacity: 0.7, maxWidth: 540, marginLeft: "auto", marginRight: "auto" }}>
-          The brief is split into three tabs — one for each team that owns part of the build: Tech, Product / Chris, and Listings / Brand Manager.
+          The brief is split into three tabs — one for each team that owns part of the build: Tech Team, Product Team, and Listings Team.
         </p>
       </div>
     </>
@@ -203,11 +203,11 @@ ${div}
 Brand homepage:        ${s.homepageUrl || "—"}
 Requested subdomain:   ${s.subdomain || "—"}
 DNS owner:             To be confirmed by client
-CName setup:           Required (James/Nik to provide value)
+CName setup:           Required (Tech Team to provide value)
 SSL:                   Handled by Tech Team
 
 ${div}
-PLATFORM CONFIG (handover to Chris)
+PLATFORM CONFIG (handover to Product Team)
 ${div}
 Primary colour:        ${s.primaryColor.toUpperCase()}
 Accent colour:         ${s.accentColor.toUpperCase()}
@@ -425,7 +425,7 @@ function TechDesigned({ s }) {
         </dl>
       </BriefSection>
 
-      <BriefSection title="Platform config (handover to Chris)">
+      <BriefSection title="Platform config (handover to Product Team)">
         <dl className="brief-kv">
           <dt>Primary colour</dt>
           <dd>
@@ -698,9 +698,9 @@ function BriefModal({ s, onClose }) {
   const handlePrint = () => window.print();
 
   const tabMeta = {
-    tech:     { name: "Tech Team",                          owner: "DNS, SSL, GSC, tracking" },
-    product:  { name: "Product / Chris",                    owner: "Theme + platform config" },
-    listings: { name: "Listings / Brand Manager",           owner: "SEO content per store" },
+    tech:     { name: "Tech Team",     owner: "DNS, SSL, GSC, tracking" },
+    product:  { name: "Product Team",  owner: "Theme + platform config" },
+    listings: { name: "Listings Team", owner: "SEO content per store" },
   };
   const meta = tabMeta[tab];
 
@@ -716,8 +716,8 @@ function BriefModal({ s, onClose }) {
               </div>
               <div className="brief-tabs" style={{ marginTop: 16 }}>
                 <button className={`brief-tab ${tab === "tech" ? "active" : ""}`} onClick={() => setTab("tech")}>Tech Team</button>
-                <button className={`brief-tab ${tab === "product" ? "active" : ""}`} onClick={() => setTab("product")}>Product / Chris</button>
-                <button className={`brief-tab ${tab === "listings" ? "active" : ""}`} onClick={() => setTab("listings")}>Listings / BM</button>
+                <button className={`brief-tab ${tab === "product" ? "active" : ""}`} onClick={() => setTab("product")}>Product Team</button>
+                <button className={`brief-tab ${tab === "listings" ? "active" : ""}`} onClick={() => setTab("listings")}>Listings Team</button>
               </div>
             </div>
 
@@ -730,7 +730,7 @@ function BriefModal({ s, onClose }) {
                 <Icon.Print size={14} /> Print
               </button>
               <button className="btn btn-pink" onClick={handleCopy}>
-                <Icon.Copy size={14} /> {copied ? "Copied!" : `Copy ${meta.name.split(" /")[0]} brief`}
+                <Icon.Copy size={14} /> {copied ? "Copied!" : `Copy ${meta.name} brief`}
               </button>
               <button className="icon-btn" style={{ background: "rgba(255,255,255,0.08)", color: "white", border: "1px solid rgba(255,255,255,0.18)" }} onClick={onClose}>
                 <Icon.X size={14} />

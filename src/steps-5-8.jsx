@@ -322,7 +322,7 @@ const SEO_CARDS_LOCATOR = [
     explainer: "The clickable blue link shown in Google when someone searches your brand + locator. One title for the whole brand.",
     limit: "50–60 characters", min: 50, max: 60,
     format: "Find a [Brand] Near You | [Industry Category]",
-    briefTo: "Listings Team / Brand Manager",
+    briefTo: "Listings Team",
   },
   {
     key: "locMetaDesc", num: "L2",
@@ -330,7 +330,7 @@ const SEO_CARDS_LOCATOR = [
     explainer: "The grey text shown below the title in search results for the store locator page itself.",
     limit: "150–160 characters", min: 150, max: 160,
     format: "Use the [Brand] store locator to find your nearest location…",
-    briefTo: "Listings Team / Brand Manager",
+    briefTo: "Listings Team",
   },
 ];
 
@@ -357,7 +357,7 @@ const SEO_CARDS_LOCATION = [
     explainer: "The main visible heading on the page. Google uses it to understand what the page is about.",
     limit: "20–70 characters", min: 20, max: 70,
     format: "[Industry Category] at [Brand] [Location]",
-    briefTo: "Chris / Product",
+    briefTo: "Product Team",
   },
   {
     key: "pageDesc", num: "04",
@@ -365,7 +365,7 @@ const SEO_CARDS_LOCATION = [
     explainer: "The visible description text on each location page. Must be unique per store — duplicates are treated as duplicate content by Google.",
     limit: "200–500 characters", min: 200, max: 500,
     format: "Template with location & service placeholders that auto-populate per store.",
-    briefTo: "Listings Team / Brand Manager",
+    briefTo: "Listings Team",
   },
   {
     key: "urlSlug", num: "05",
@@ -373,7 +373,7 @@ const SEO_CARDS_LOCATION = [
     explainer: "The last part of the URL for each location page. Hard to change after launch without losing SEO value — get this right first.",
     limit: "Dashes only · no forward slashes",
     format: "stores.[brand].co.za/[category]-[city]-[storename]",
-    briefTo: "Chris / Product",
+    briefTo: "Product Team",
   },
 ];
 
