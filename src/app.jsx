@@ -6,13 +6,13 @@ const TWEAKS = /*EDITMODE-BEGIN*/{
 }/*EDITMODE-END*/;
 
 function validateStep(stepIndex, s) {
-  // Step 1 requires all 4 fields
+  // Step 1 requires brand name, homepage, subdomain, industry
   if (stepIndex === 0) {
     const missing = [];
     if (!s.brandName.trim()) missing.push("brand name");
     if (!s.homepageUrl.trim()) missing.push("homepage URL");
     if (!s.subdomain.trim()) missing.push("subdomain");
-    if (!s.storeCount.toString().trim()) missing.push("store count");
+    if (!s.industry) missing.push("industry");
     if (missing.length) return `Please fill in: ${missing.join(", ")}.`;
   }
   return null;
@@ -43,7 +43,7 @@ function App() {
   // Brief enabled when Step 8 (analytics) complete — i.e. you've at least
   // visited step 8. We treat the Generate button as enabled from step 8 onward
   // and once Step 1 is filled.
-  const step1Valid = state.brandName.trim() && state.homepageUrl.trim() && state.subdomain.trim() && state.storeCount.toString().trim();
+  const step1Valid = state.brandName.trim() && state.homepageUrl.trim() && state.subdomain.trim() && !!state.industry;
   const canGenerateBrief = step1Valid && stepIndex >= 7;
 
   const onContinue = () => {

@@ -5,6 +5,17 @@ const SOCIAL_PLATFORMS = [
   "YouTube", "LinkedIn", "WhatsApp", "Pinterest"
 ];
 
+const SOCIAL_PLACEHOLDERS = {
+  "Facebook":    "e.g. https://www.facebook.com/brandname",
+  "Instagram":   "e.g. https://www.instagram.com/brandname",
+  "TikTok":      "e.g. https://www.tiktok.com/@brandname",
+  "X (Twitter)": "e.g. https://x.com/brandname",
+  "YouTube":     "e.g. https://www.youtube.com/@brandname",
+  "LinkedIn":    "e.g. https://www.linkedin.com/company/brandname",
+  "WhatsApp":    "e.g. https://wa.me/27821234567",
+  "Pinterest":   "e.g. https://www.pinterest.com/brandname",
+};
+
 const GOOGLE_FONTS = [
   "Open Sans", "Roboto", "Montserrat", "Poppins", "Lato",
   "Raleway", "Nunito", "Source Sans Pro", "Inter", "Playfair Display"
@@ -18,6 +29,59 @@ const REVIEW_PLATFORMS = [
 ];
 
 const RADIUS_OPTIONS = [3, 20, 50, 100];
+
+// ============ INDUSTRY LIST ============
+const INDUSTRIES = [
+  "Automotive",
+  "Banking & Financial Services",
+  "Beauty & Wellness",
+  "Cinemas & Entertainment",
+  "Education",
+  "Fashion & Apparel",
+  "Food & Beverage (Restaurant / QSR)",
+  "Food & Beverage (Café / Coffee)",
+  "Furniture & Home",
+  "Grocery & Supermarket",
+  "Hardware & Building Supplies",
+  "Healthcare & Medical",
+  "Insurance",
+  "Mobile & Telecoms",
+  "Optometry",
+  "Pharmacy",
+  "Property & Real Estate",
+  "Retail (General)",
+  "Retail (Electronics)",
+  "Retail (Sporting Goods)",
+  "Sports & Fitness",
+  "Travel & Hospitality",
+];
+
+// Per-industry SEO content shapes
+// Each entry: { service, slugCategory, locatorMetaDescTail }
+const INDUSTRY_SEO = {
+  "Automotive":                          { service: "Vehicle Sales & Servicing",     slug: "auto" },
+  "Banking & Financial Services":        { service: "Banking & ATM Services",        slug: "banking" },
+  "Beauty & Wellness":                   { service: "Beauty Treatments & Wellness",  slug: "beauty" },
+  "Cinemas & Entertainment":             { service: "Cinema Tickets & Experiences",  slug: "cinema" },
+  "Education":                           { service: "Courses & Enrolment",           slug: "education" },
+  "Fashion & Apparel":                   { service: "Fashion & Clothing",            slug: "fashion" },
+  "Food & Beverage (Restaurant / QSR)":  { service: "Restaurant & Takeaways",        slug: "restaurant" },
+  "Food & Beverage (Café / Coffee)":     { service: "Coffee, Cake & Light Meals",    slug: "cafe" },
+  "Furniture & Home":                    { service: "Furniture & Homeware",          slug: "furniture" },
+  "Grocery & Supermarket":               { service: "Groceries & Fresh Produce",     slug: "grocery" },
+  "Hardware & Building Supplies":        { service: "Hardware & Building Supplies",  slug: "hardware" },
+  "Healthcare & Medical":                { service: "Medical Services & Consults",   slug: "medical" },
+  "Insurance":                           { service: "Insurance Quotes & Advice",     slug: "insurance" },
+  "Mobile & Telecoms":                   { service: "Mobile Phones & Data Plans",    slug: "mobile" },
+  "Optometry":                           { service: "Eye Tests, Glasses & Contacts", slug: "optometry" },
+  "Pharmacy":                            { service: "Pharmacy & Health",             slug: "pharmacy" },
+  "Property & Real Estate":              { service: "Property & Rentals",            slug: "property" },
+  "Retail (General)":                    { service: "Shopping & In-Store Services",  slug: "retail" },
+  "Retail (Electronics)":                { service: "Electronics, Audio & Tech",     slug: "electronics" },
+  "Retail (Sporting Goods)":             { service: "Sports Gear & Equipment",       slug: "sports" },
+  "Sports & Fitness":                    { service: "Gym, Fitness & Training",       slug: "fitness" },
+  "Travel & Hospitality":                { service: "Stays, Tours & Bookings",       slug: "travel" },
+};
 
 const LOCATOR_LAYOUTS = [
   { label: "Map right, list left" },
@@ -68,18 +132,28 @@ const STEPS = [
   { id: 9, title: "Review & Timeline",      short: "Review" },
 ];
 
+const DEFAULT_PRIMARY = "#413A60";
+const DEFAULT_ACCENT  = "#B980D0";
+
+const emptySocialUrls = () => {
+  const o = {};
+  SOCIAL_PLATFORMS.forEach(p => o[p] = "");
+  return o;
+};
+
 const DEFAULT_STATE = {
   // Step 1
   brandName: "",
   homepageUrl: "",
   subdomain: "",
-  storeCount: "",
+  industry: "",
 
   // Step 2
-  primaryColor: "#413A60",
-  accentColor: "#B980D0",
+  primaryColor: DEFAULT_PRIMARY,
+  accentColor: DEFAULT_ACCENT,
   font: "Open Sans",
   socials: ["Facebook", "Instagram"],
+  socialUrls: emptySocialUrls(),
   hasApp: false,
   appleUrl: "",
   googlePlayUrl: "",
@@ -133,6 +207,8 @@ const DEFAULT_STATE = {
   bannerDesc: "Brief tagline for this brand",
   bannerCtaText: "Learn More",
   bannerCtaUrl: "",
+  bannerCtaImageUrl: "",
+  bannerTextShadow: false,
   aboutLayout: 0,
   aboutTitle: "About [StoreName]",
   aboutSubtitle: "[StoreCity], [StoreCountry]",
@@ -145,14 +221,29 @@ const DEFAULT_STATE = {
   reviewPlatforms: [],
 
   // Step 7 — SEO approvals
+  // Locator-page (Group 1)
   seoApprovals: {
-    metaTitle: null,    // null | "approved" | "changes"
+    locMetaTitle: null,
+    locMetaDesc: null,
+    metaTitle: null,
     metaDesc: null,
     h1: null,
     pageDesc: null,
     urlSlug: null,
   },
   seoNotes: {
+    locMetaTitle: "",
+    locMetaDesc: "",
+    metaTitle: "",
+    metaDesc: "",
+    h1: "",
+    pageDesc: "",
+    urlSlug: "",
+  },
+  // Per-card client edits. Empty = use auto example.
+  seoEdits: {
+    locMetaTitle: "",
+    locMetaDesc: "",
     metaTitle: "",
     metaDesc: "",
     h1: "",
@@ -170,24 +261,34 @@ const DEFAULT_STATE = {
 
 // Demo preset — best-practice placeholder data
 const DEMO_PRESET = {
-  brandName: "Acme Stores",
-  homepageUrl: "https://www.acmestores.co.za",
-  subdomain: "stores.acmestores.co.za",
-  storeCount: "248",
+  brandName: "Acme Mobile",
+  homepageUrl: "https://www.acmemobile.co.za",
+  subdomain: "stores.acmemobile.co.za",
+  industry: "Mobile & Telecoms",
   primaryColor: "#2D6FDB",
   accentColor: "#FF8A3D",
   font: "Inter",
   socials: ["Facebook", "Instagram", "TikTok"],
+  socialUrls: {
+    ...emptySocialUrls(),
+    "Facebook":  "https://www.facebook.com/acmemobile",
+    "Instagram": "https://www.instagram.com/acmemobile",
+    "TikTok":    "https://www.tiktok.com/@acmemobile",
+  },
   hasApp: true,
-  appleUrl: "https://apps.apple.com/za/app/acme-stores",
-  googlePlayUrl: "https://play.google.com/store/apps/details?id=za.acmestores",
-  bannerTitle: "Acme Stores",
+  appleUrl: "https://apps.apple.com/za/app/acme-mobile",
+  googlePlayUrl: "https://play.google.com/store/apps/details?id=za.acmemobile",
+  bannerTitle: "Acme Mobile",
+  bannerCtaText: "Shop Now",
+  bannerCtaUrl: "https://www.acmemobile.co.za/shop",
   ctas: [
-    { text: "Book Now", linkType: "Direct URL", url: "https://www.acmestores.co.za/book" },
-    { text: "View Menu", linkType: "Replacement Tag", url: "" },
+    { text: "Book Now", linkType: "Direct URL", url: "https://www.acmemobile.co.za/book" },
+    { text: "View Deals", linkType: "Replacement Tag", url: "[OfferURL]" },
   ],
-  reviewPlatforms: ["Google", "Facebook", "TripAdvisor"],
+  reviewPlatforms: ["Google", "Facebook", "Hello Peter"],
   seoApprovals: {
+    locMetaTitle: "approved",
+    locMetaDesc: "approved",
     metaTitle: "approved",
     metaDesc: "approved",
     h1: "approved",
@@ -195,10 +296,21 @@ const DEMO_PRESET = {
     urlSlug: "approved",
   },
   seoNotes: {
+    locMetaTitle: "",
+    locMetaDesc: "",
     metaTitle: "",
     metaDesc: "",
     h1: "",
     pageDesc: "Add reference to local landmarks where relevant.",
+    urlSlug: "",
+  },
+  seoEdits: {
+    locMetaTitle: "",
+    locMetaDesc: "",
+    metaTitle: "",
+    metaDesc: "",
+    h1: "",
+    pageDesc: "Acme Mobile [Suburb] offers the latest smartphones, contracts, and data plans — with friendly local advice from our [Suburb] team. Walk in for SIM activation, upgrades, or expert help choosing your next phone. Open 7 days a week.",
     urlSlug: "",
   },
   gscApproach: "sp",
@@ -209,31 +321,53 @@ const DEMO_PRESET = {
 };
 
 // ============ SEO EXAMPLE GENERATOR ============
-// Best-practice placeholder examples that swap [BrandName] when set
 
 function brand(name) {
   return name && name.trim() ? name.trim() : "[BrandName]";
 }
 
-function seoExamples(brandName) {
+function brandSlug(name) {
+  const b = brand(name);
+  return b.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "") || "[brand]";
+}
+
+function industryShape(industry) {
+  return INDUSTRY_SEO[industry] || { service: "[Primary Services]", slug: "[category]" };
+}
+
+function seoExamples(brandName, industry, subdomain) {
   const b = brand(brandName);
+  const ind = industryShape(industry);
+  const sub = (subdomain && subdomain.trim()) || "stores.[brand].co.za";
+  const bSlug = brandSlug(brandName);
+
   return {
-    metaTitle: `${b} Sandton City | Mobile Phones & Data Plans`,
-    metaDesc: `Visit ${b} Sandton City for the latest mobile phones, data plans, and SIM cards. Expert advice in-store. Find us today.`,
-    h1: `Mobile Phones & Data Plans at ${b} Sandton City`,
-    pageDesc: `${b} Sandton City offers the full range of mobile phones, contracts, and data plans. With expert in-store advice and same-day SIM activation, ${b} keeps Johannesburg connected.`,
-    slug: (subdomain) => {
-      const sub = (subdomain && subdomain.trim()) || "stores.[brand].co.za";
-      const brandSlug = b.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "") || "[brand]";
-      return `${sub}/mobile-sandton-city-${brandSlug}-sandton`;
-    },
+    // Locator-page (whole brand)
+    locMetaTitle: `Find a ${b} Near You | ${ind.service}`,
+    locMetaDesc:  `Use the ${b} store locator to find your nearest location. Get directions, trading hours, and contact details for all ${b} stores across South Africa.`,
+    // Per-location page
+    metaTitle:    `${b} Sandton City | ${ind.service}`,
+    metaDesc:     `Visit ${b} Sandton City for ${ind.service.toLowerCase()}. Expert advice in-store. Find us today and get directions, hours, and contact details.`,
+    h1:           `${ind.service} at ${b} Sandton City`,
+    pageDesc:     `${b} Sandton City offers ${ind.service.toLowerCase()} for customers in Johannesburg. With expert in-store advice and same-day service, ${b} Sandton City keeps the community connected and well-served.`,
+    urlSlug:      `${sub}/${ind.slug}-sandton-city-${bSlug}-sandton`,
   };
 }
 
+// Resolve final value for a SEO card: client edit (if any) else auto example
+function resolveSeoValue(s, key) {
+  const edit = (s.seoEdits[key] || "").trim();
+  if (edit) return edit;
+  const ex = seoExamples(s.brandName, s.industry, s.subdomain);
+  return ex[key];
+}
+
 Object.assign(window, {
-  SOCIAL_PLATFORMS, GOOGLE_FONTS, REVIEW_PLATFORMS, RADIUS_OPTIONS,
+  SOCIAL_PLATFORMS, SOCIAL_PLACEHOLDERS, GOOGLE_FONTS, REVIEW_PLATFORMS, RADIUS_OPTIONS,
+  INDUSTRIES, INDUSTRY_SEO,
   LOCATOR_LAYOUTS, SEARCH_LAYOUTS, RESULTS_LAYOUTS,
   LOCATION_LAYOUTS, ABOUT_LAYOUTS, REVIEW_LAYOUTS_OPTS,
   STEPS, DEFAULT_STATE, DEMO_PRESET,
-  seoExamples, brand,
+  DEFAULT_PRIMARY, DEFAULT_ACCENT,
+  seoExamples, brand, brandSlug, industryShape, resolveSeoValue,
 });

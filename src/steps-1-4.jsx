@@ -14,12 +14,11 @@ function Step1_BrandSetup({ s, set }) {
               placeholder="e.g. MTN"
             />
           </Field>
-          <Field label="Estimated number of locations" required>
-            <Input
-              value={s.storeCount}
-              onChange={e => set({ storeCount: e.target.value })}
-              placeholder="e.g. 400"
-              inputMode="numeric"
+          <Field label="Industry / Category" required hint="Drives the service category used in SEO examples.">
+            <Select
+              value={s.industry}
+              onChange={e => set({ industry: e.target.value })}
+              options={[{ value: "", label: "Select an industry…" }, ...INDUSTRIES.map(i => ({ value: i, label: i }))]}
             />
           </Field>
           <Field label="Main website URL" required hint="The brand's primary public website.">
@@ -102,11 +101,34 @@ function Step2_BrandIdentity({ s, set }) {
         </Field>
       </Section>
 
-      <Section title="Social media platforms" subtitle="Which platforms should appear in the footer of every page?">
-        <div className="pill-group">
-          {SOCIAL_PLATFORMS.map(p => (
-            <Pill key={p} on={s.socials.includes(p)} onClick={() => toggleSocial(p)}>{p}</Pill>
-          ))}
+      <Section title="Social media platforms" subtitle="Toggle the platforms that should appear in the footer of every page. Add the brand's URL for each one — if left blank, we'll mark it as 'to be confirmed' in the brief.">
+        <div className="social-list">
+          {SOCIAL_PLATFORMS.map(p => {
+            const on = s.socials.includes(p);
+            return (
+              <div key={p} className={`social-row ${on ? "on" : ""}`}>
+                <div className="social-row-head">
+                  <button
+                    type="button"
+                    className={`pill ${on ? "on" : ""}`}
+                    onClick={() => toggleSocial(p)}
+                    style={{ minWidth: 132, justifyContent: "flex-start" }}
+                  >
+                    {on && <span className="pill-check"><Icon.Check size={12} /></span>}
+                    {p}
+                  </button>
+                  {on && (
+                    <Input
+                      value={s.socialUrls[p] || ""}
+                      onChange={e => set({ socialUrls: { ...s.socialUrls, [p]: e.target.value } })}
+                      placeholder={SOCIAL_PLACEHOLDERS[p]}
+                      style={{ flex: 1 }}
+                    />
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </Section>
 
@@ -148,7 +170,7 @@ function Step3_LocatorLayout({ s, set }) {
                 isDefault={i === 0}
                 isCustomised={s.locatorLayout !== 0}
                 onClick={() => set({ locatorLayout: i })}
-                label={<>{opt.label}{i === 0 && <span className="option-card-default-badge">Default</span>}</>}
+                label={opt.label}
               >
                 <Thumb />
               </OptionCard>
@@ -191,7 +213,7 @@ function Step4_SearchResults({ s, set }) {
                 isDefault={i === 0}
                 isCustomised={s.searchLayout !== 0}
                 onClick={() => set({ searchLayout: i })}
-                label={<>{opt.label}{i === 0 && <span className="option-card-default-badge">Default</span>}</>}
+                label={opt.label}
               >
                 <Thumb />
               </OptionCard>
@@ -252,7 +274,7 @@ function Step4_SearchResults({ s, set }) {
           />
           <ToggleRow
             label="Use Google Places autocomplete for search"
-            hint="Requires a Google Maps API key. James / Nik to set up."
+            hint="Requires a Google Maps API key. Tech Team to set up."
             checked={s.useGoogleAutocomplete}
             onChange={v => set({ useGoogleAutocomplete: v })}
           />
@@ -276,7 +298,7 @@ function Step4_SearchResults({ s, set }) {
                 isDefault={i === 0}
                 isCustomised={s.resultsLayout !== 0}
                 onClick={() => set({ resultsLayout: i })}
-                label={<>{opt.label}{i === 0 && <span className="option-card-default-badge">Default</span>}</>}
+                label={opt.label}
               >
                 <Thumb />
               </OptionCard>

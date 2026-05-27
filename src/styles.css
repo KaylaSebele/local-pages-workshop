@@ -355,6 +355,20 @@ body {
   gap: 8px;
 }
 
+/* Pin the actual input element to the bottom of the cell so two-column
+   rows stay baseline-aligned even when one side's label/hint wraps to
+   more lines than the other. Applies to every primitive input control. */
+.field > .input,
+.field > .textarea,
+.field > .select,
+.field > .swatch-row,
+.field > .input-prefix,
+.field > .stars,
+.field > .pill-group,
+.field > .stepper {
+  margin-top: auto;
+}
+
 .label {
   font-size: 13px;
   font-weight: 500;
@@ -663,12 +677,14 @@ body {
 .two-col {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: 20px 24px;
+  align-items: stretch;
 }
 .three-col {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: 20px 24px;
+  align-items: stretch;
 }
 .stack { display: flex; flex-direction: column; gap: 14px; }
 .stack-lg { display: flex; flex-direction: column; gap: 22px; }
@@ -896,6 +912,25 @@ body {
 .brief-tab.active {
   background: white;
   color: var(--sp-violet-deep);
+}
+
+.brief-tab-banner {
+  padding: 16px 36px;
+  background: var(--sp-bg-light);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.brief-tab-banner-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--sp-violet);
+}
+.brief-tab-banner-owner {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
 }
 
 .brief-actions {
@@ -1152,6 +1187,80 @@ body {
   font-family: var(--font-sans);
 }
 .add-cta:hover { background: white; border-color: var(--sp-violet); border-style: solid; }
+
+/* ============ SOCIAL ROW LIST (Step 2) ============ */
+
+.social-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.social-row {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  transition: border-color var(--dur-fast);
+}
+.social-row.on { border-color: var(--sp-lilac); background: var(--sp-bg-light); }
+.social-row-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ============ SEO GROUP HEADER ============ */
+
+.seo-group {
+  margin: 28px 0 14px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 12px 18px;
+  background: var(--sp-violet-deep);
+  color: white;
+  border-radius: var(--r-md);
+}
+.seo-group:first-child { margin-top: 0; }
+.seo-group-num {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.seo-group-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+.seo-group-sub {
+  font-size: 13px;
+  opacity: 0.75;
+  margin-left: auto;
+}
+
+/* ============ EDITABLE SEO INPUT + PREVIEW ============ */
+
+.seo-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: #FFF6FA;
+  border: 1px solid rgba(244, 81, 151, 0.25);
+  border-radius: var(--r-md);
+}
+.seo-edit-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sp-pink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
 /* ============ STARS (Step 6) ============ */
 
