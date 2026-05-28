@@ -26,6 +26,23 @@ function coloursUnconfirmed(s) {
   return norm(s.primaryColor) === dp && norm(s.accentColor) === da;
 }
 
+function downloadSummary(s) {
+  const safeBrand = (s.brandName || "Brand").replace(/[^a-zA-Z0-9]+/g, "");
+  const d = new Date();
+  const datePart = `${String(d.getDate()).padStart(2, "0")}${d.toLocaleString("en-GB", { month: "short" })}${d.getFullYear()}`;
+  const filename = `LocalPages_Summary_${safeBrand}_${datePart}`;
+  const originalTitle = document.title;
+  document.title = filename;
+  const restore = () => {
+    document.title = originalTitle;
+    window.removeEventListener("afterprint", restore);
+  };
+  window.addEventListener("afterprint", restore);
+  // Belt and braces — also restore on a delay (Safari sometimes doesn't fire afterprint)
+  setTimeout(() => { if (document.title === filename) restore(); }, 5000);
+  window.print();
+}
+
 function Step9_Review({ s, set }) {
   const enabledBlocks = BLOCKS.filter(b => b.fixed || s.blocks[b.key]).map(b => b.label);
 
@@ -39,8 +56,39 @@ function Step9_Review({ s, set }) {
     { label: "URL Slug format",          key: "urlSlug" },
   ];
 
+  const printDate = (() => {
+    const d = new Date();
+    return d.toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
+  })();
+
   return (
     <>
+      <div className="summary-toolbar print-hide">
+        <span className="summary-toolbar-title">
+          Review the workshop selections below, then download a summary PDF for your records.
+        </span>
+        <button
+          type="button"
+          className="btn btn-pink"
+          onClick={() => downloadSummary(s)}
+        >
+          <Icon.Download size={16} />
+          Download Summary
+        </button>
+      </div>
+
+      <div className="print-region">
+        {/* Page 1 chrome — appears at the top of the printed PDF */}
+        <div className="print-header">
+          <img src="assets/logo-primary.png" alt="Social Places" />
+          <div className="print-header-meta">
+            <strong>{s.brandName || "Unnamed brand"}</strong>
+            <span>Local Pages Workshop · {printDate}</span>
+          </div>
+        </div>
+        <span className="print-title">Local Pages Workshop Summary</span>
+        <span className="print-subtitle">Review of all workshop selections and production timeline.</span>
+
       <div className="summary-grid">
         <div className="summary-card">
           <p className="summary-card-title">Brand</p>
@@ -131,6 +179,7 @@ function Step9_Review({ s, set }) {
       </div>
 
       <Section title="Production timeline" subtitle="What happens between approval here and your Local Pages going live." style={{ marginTop: 24 }}>
+        <div className="print-page-break"></div>
         <div className="timeline">
           {TIMELINE.map((t, i) => (
             <div key={i} className="timeline-stage">
@@ -146,10 +195,17 @@ function Step9_Review({ s, set }) {
       </Section>
 
       <Callout kind="warning">
-        <strong>Do not link to your Local Pages from your main website until we give you the go-ahead.</strong> If Google crawls the pages before SEO content is ready, the first impression is very hard to undo.
+        <strong>Your website must NOT link to Local Pages until we give you the go-ahead.</strong> If Google crawls the pages before SEO content is ready, the first impression is very hard to undo.
       </Callout>
 
-      <div style={{ marginTop: 24, padding: 24, background: "var(--sp-violet-deep)", borderRadius: "var(--r-lg)", color: "white", textAlign: "center" }}>
+        {/* Print footer — repeats on every printed page */}
+        <div className="print-footer">
+          <span>Local Pages Workshop — Confidential</span>
+          <span>{s.brandName || "—"} · {printDate}</span>
+        </div>
+      </div>
+
+      <div className="print-hide" style={{ marginTop: 24, padding: 24, background: "var(--sp-violet-deep)", borderRadius: "var(--r-lg)", color: "white", textAlign: "center" }}>
         <p style={{ margin: 0, fontSize: 14, opacity: 0.7, letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: 500 }}>You're ready</p>
         <p style={{ margin: "8px 0 16px", fontSize: 22, fontWeight: 500 }}>
           Generate your Production Brief →
@@ -250,13 +306,13 @@ ${div}
 `;
 }
 
-// ============ TAB 2: PRODUCT / CHRIS ============
+// ============ TAB 2: PRODUCT TEAM ============
 function buildProductPlain(s) {
   const enabled = BLOCKS.filter(b => b.fixed || s.blocks[b.key]).map(b => b.label).join(", ");
   const ctas = s.ctas.filter(c => c.text).map(c => `  ${c.text} → ${c.linkType === "Direct URL" ? (c.url || "(no URL)") : c.url || "(replacement tag)"}`).join("\n") || "  (none)";
   const radii = s.radii.map(r => `${r}km`).join(", ");
   const socials = s.socials.map(p => `  ${p.padEnd(14, " ")}${s.socialUrls[p] || "(to be confirmed)"}`).join("\n");
-  return `LOCAL PAGES — PRODUCT / CHRIS BRIEF
+  return `LOCAL PAGES — PRODUCT TEAM BRIEF
 Generated: ${formatDate()}
 Brand: ${s.brandName || "—"}
 
@@ -344,13 +400,13 @@ ${div}
 `;
 }
 
-// ============ TAB 3: LISTINGS / BRAND MANAGER ============
+// ============ TAB 3: LISTINGS TEAM ============
 function buildListingsPlain(s) {
   const ev = effSeo(s);
   const ap = (k) => approvalText(s, k);
   const indDisplay = s.industry || "(NOT SET — please confirm with AM)";
 
-  return `LOCAL PAGES — LISTINGS / BRAND MANAGER BRIEF
+  return `LOCAL PAGES — LISTINGS TEAM BRIEF
 Generated: ${formatDate()}
 Brand: ${s.brandName || "—"}
 
@@ -698,9 +754,9 @@ function BriefModal({ s, onClose }) {
   const handlePrint = () => window.print();
 
   const tabMeta = {
-    tech:     { name: "Tech Team",     owner: "DNS, SSL, GSC, tracking" },
-    product:  { name: "Product Team",  owner: "Theme + platform config" },
-    listings: { name: "Listings Team", owner: "SEO content per store" },
+    tech:     { name: "Tech Team",      owner: "DNS, SSL, GSC, tracking" },
+    product:  { name: "Product Team",   owner: "Theme + platform config" },
+    listings: { name: "Listings Team",  owner: "SEO content per store" },
   };
   const meta = tabMeta[tab];
 
